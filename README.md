@@ -95,7 +95,8 @@ Joc creat și dezvoltat cu mândrie de:
 ## 🚀 Rulare & Recompilare
 
 Pentru a juca:
-- Dublu-click pe **`joc_craciun.exe`** sau **`run.bat`**.
+- Dublu-click pe **`CraciunLaUniTBV.exe`** sau **`run.bat`**.
 
 Pentru a recompila (dacă aduci modificări în `src/`):
 - Dublu-click pe **`build.bat`**.
+

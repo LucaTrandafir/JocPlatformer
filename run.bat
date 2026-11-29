@@ -1,2 +1,2 @@
 @echo off
-start "" "joc_craciun.exe"
+start "" "CraciunLaUniTBV.exe"
