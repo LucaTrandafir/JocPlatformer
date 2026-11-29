@@ -493,7 +493,7 @@ inline void DrawParallaxBackground(const LevelInfo &info, const Camera2D &camera
 }
 
 // Draw in-game HUD
-inline void DrawHUD(const Player &player, const LevelInfo &info, Difficulty difficulty, float gameTimer, int highscore) {
+inline void DrawHUD(const Player &player, const LevelInfo &info, Difficulty difficulty, float gameTimer, int highscore, float levelTimer) {
     int sw = GetScreenWidth();
 
     // Top UniTBV Blue HUD banner
@@ -527,35 +527,43 @@ inline void DrawHUD(const Player &player, const LevelInfo &info, Difficulty diff
     int reqGifts = (int)ceilf(player.totalGiftsInLevel * info.requiredGiftRatio);
     bool quotaMet = player.giftsCollected >= reqGifts;
 
-    float gx = 280.0f;
+    float gx = 250.0f;
     // Mini gift icon
     DrawRectangle((int)gx, 28, 18, 18, (Color){ 20, 100, 220, 255 });
     DrawRectangle((int)(gx + 7), 28, 4, 18, WHITE);
     DrawRectangle((int)gx, 35, 18, 4, WHITE);
 
     std::string giftStr = "CADOURI: " + std::to_string(player.giftsCollected) + " / " + std::to_string(player.totalGiftsInLevel);
-    if (quotaMet) giftStr += " (DEBLOCAT!)";
-    else giftStr += " (Minim: " + std::to_string(reqGifts) + ")";
+    if (quotaMet) giftStr += " (GATA!)";
+    else giftStr += " (" + std::to_string(reqGifts) + ")";
 
     Color giftCol = quotaMet ? (Color){ 100, 255, 140, 255 } : WHITE;
-    DrawText(giftStr.c_str(), (int)(gx + 26), 30, 17, giftCol);
+    DrawText(giftStr.c_str(), (int)(gx + 24), 30, 16, giftCol);
 
     // 3. Scor
     std::string scoreStr = "SCOR: " + std::to_string(player.score);
-    DrawText(scoreStr.c_str(), 650, 30, 18, (Color){ 255, 230, 100, 255 });
+    DrawText(scoreStr.c_str(), 570, 30, 17, (Color){ 255, 230, 100, 255 });
 
-    // 4. Difficulty Tag Badge
-    const char *diffNames[] = { "BOBOC (x1.0)", "INTEGRALIST (x1.5)", "LICENTA PRO (x2.5)" };
+    // 4. Timer Live
+    int mins = (int)levelTimer / 60;
+    int secs = (int)levelTimer % 60;
+    char timerStr[32];
+    snprintf(timerStr, sizeof(timerStr), "TIMP: %02d:%02d", mins, secs);
+    DrawText(timerStr, 710, 30, 17, (Color){ 100, 255, 220, 255 });
+
+    // 5. Difficulty Tag Badge
+    const char *diffNames[] = { "BOBOC", "INTEGRALIST", "LICENTA PRO" };
     Color diffCols[] = { (Color){ 80, 220, 100, 255 }, (Color){ 255, 190, 40, 255 }, (Color){ 255, 70, 70, 255 } };
-    DrawRectangleRounded({ 830, 22, 160, 32 }, 0.4f, 4, (Color){ 20, 30, 60, 255 });
-    DrawRectangleRoundedLinesEx({ 830, 22, 160, 32 }, 0.4f, 4, 1.5f, diffCols[difficulty]);
-    DrawText(diffNames[difficulty], 840, 30, 14, diffCols[difficulty]);
+    DrawRectangleRounded({ 850, 22, 130, 32 }, 0.4f, 4, (Color){ 20, 30, 60, 255 });
+    DrawRectangleRoundedLinesEx({ 850, 22, 130, 32 }, 0.4f, 4, 1.5f, diffCols[difficulty]);
+    int dnw = MeasureText(diffNames[difficulty], 13);
+    DrawText(diffNames[difficulty], (int)(850 + 65 - dnw * 0.5f), 31, 13, diffCols[difficulty]);
 
-    // 5. UniTBV Stamp
-    DrawText("UNITBV", 1010, 30, 17, (Color){ 160, 210, 255, 255 });
+    // 6. UniTBV Stamp
+    DrawText("UNITBV", 1005, 30, 17, (Color){ 160, 210, 255, 255 });
 
-    // 6. Audio controls
-    DrawText("[M] Sunet  [P] Pauza", 1120, 31, 14, (Color){ 200, 220, 245, 200 });
+    // 7. Audio controls
+    DrawText("[M] Sunet  [P] Pauza", 1105, 31, 14, (Color){ 200, 220, 245, 200 });
 
     // Speed Boost Bar (Cafea de la Colină)
     if (player.speedBoostTimer > 0.0f) {
@@ -825,18 +833,18 @@ inline void DrawStartMenu(Difficulty &selectedDiff, int highscore, float timer, 
 }
 
 // Draw Level Complete Screen
-inline void DrawLevelClearScreen(int levelId, int score, int gifts, int totalGifts, float timer) {
+inline void DrawLevelClearScreen(int levelId, int score, int gifts, int totalGifts, float timer, float levelTimer) {
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
 
     DrawRectangle(0, 0, sw, sh, (Color){ 8, 20, 45, 220 });
 
-    Rectangle boxRec = { (float)(sw * 0.5f - 300), (float)(sh * 0.5f - 180), 600, 360 };
+    Rectangle boxRec = { (float)(sw * 0.5f - 300), (float)(sh * 0.5f - 190), 600, 380 };
     DrawCozyRect(boxRec, (Color){ 15, 35, 80, 255 }, (Color){ 255, 215, 0, 255 }, 0.25f, 3.5f);
 
     const char *lvlNames[] = { "", "COLINA A FOST SALVATA!", "VARFUL TAMPA A FOST CUCERIT!", "RECTORATUL UNITBV A FOST ATINS!" };
     int tw = MeasureText(lvlNames[levelId], 24);
-    DrawText(lvlNames[levelId], (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 30), 24, (Color){ 255, 215, 0, 255 });
+    DrawText(lvlNames[levelId], (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 25), 24, (Color){ 255, 215, 0, 255 });
 
     int stars = 1;
     if (gifts >= totalGifts * 0.8f) stars = 2;
@@ -844,7 +852,7 @@ inline void DrawLevelClearScreen(int levelId, int score, int gifts, int totalGif
 
     for (int i = 0; i < 3; i++) {
         float sx = sw * 0.5f + (i - 1) * 60.0f;
-        float sy = boxRec.y + 105.0f;
+        float sy = boxRec.y + 95.0f;
         Color starCol = (i < stars) ? (Color){ 255, 215, 0, 255 } : (Color){ 80, 95, 125, 255 };
         DrawCircle((int)sx, (int)sy, 18.0f, starCol);
         DrawCircle((int)sx, (int)sy, 24.0f, (Color){ starCol.r, starCol.g, starCol.b, 60 });
@@ -853,13 +861,21 @@ inline void DrawLevelClearScreen(int levelId, int score, int gifts, int totalGif
 
     std::string giftStr = "Cadouri UniTBV colectate: " + std::to_string(gifts) + " din " + std::to_string(totalGifts);
     int gw = MeasureText(giftStr.c_str(), 18);
-    DrawText(giftStr.c_str(), (int)(sw * 0.5f - gw * 0.5f), (int)(boxRec.y + 160), 18, WHITE);
+    DrawText(giftStr.c_str(), (int)(sw * 0.5f - gw * 0.5f), (int)(boxRec.y + 145), 18, WHITE);
 
     std::string scoreStr = "Credite / Scor: " + std::to_string(score) + " puncte";
     int sww = MeasureText(scoreStr.c_str(), 20);
-    DrawText(scoreStr.c_str(), (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 195), 20, (Color){ 255, 230, 120, 255 });
+    DrawText(scoreStr.c_str(), (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 175), 20, (Color){ 255, 230, 120, 255 });
 
-    Rectangle btnRec = { (float)(sw * 0.5f - 150), (float)(boxRec.y + 260), 300, 55 };
+    // Live level timer display
+    int lmins = (int)levelTimer / 60;
+    int lsecs = (int)levelTimer % 60;
+    char ltimeStr[48];
+    snprintf(ltimeStr, sizeof(ltimeStr), "Timp Nivel: %02d:%02d", lmins, lsecs);
+    int ltw = MeasureText(ltimeStr, 18);
+    DrawText(ltimeStr, (int)(sw * 0.5f - ltw * 0.5f), (int)(boxRec.y + 205), 18, (Color){ 100, 255, 220, 255 });
+
+    Rectangle btnRec = { (float)(sw * 0.5f - 150), (float)(boxRec.y + 280), 300, 55 };
     Vector2 mouse = GetMousePosition();
     bool isHover = CheckCollisionPointRec(mouse, btnRec);
     Color btnCol = isHover ? (Color){ 230, 45, 55, 255 } : (Color){ 195, 30, 40, 255 };
@@ -871,40 +887,48 @@ inline void DrawLevelClearScreen(int levelId, int score, int gifts, int totalGif
 }
 
 // Draw Grand Victory Screen - UniTBV Saved!
-inline void DrawVictoryScreen(int finalScore, Difficulty diff, float timer) {
+inline void DrawVictoryScreen(int finalScore, Difficulty diff, float timer, float totalTimer) {
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
 
     DrawRectangle(0, 0, sw, sh, (Color){ 6, 18, 42, 240 });
 
-    Rectangle boxRec = { (float)(sw * 0.5f - 350), (float)(sh * 0.5f - 230), 700, 460 };
+    Rectangle boxRec = { (float)(sw * 0.5f - 350), (float)(sh * 0.5f - 240), 700, 480 };
     DrawCozyRect(boxRec, (Color){ 15, 38, 85, 255 }, (Color){ 255, 215, 0, 255 }, 0.25f, 4.0f);
 
     const char *title = "FELICITARI! AI SALVAT CRACIUNUL LA UNITBV!";
     int tw = MeasureText(title, 24);
-    DrawText(title, (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 35), 24, (Color){ 255, 215, 0, 255 });
+    DrawText(title, (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 30), 24, (Color){ 255, 215, 0, 255 });
 
     const char *msg1 = "Mos Craciun a ajuns la Rectorat cu toate cadourile si notele de 10!";
     int m1w = MeasureText(msg1, 18);
-    DrawText(msg1, (int)(sw * 0.5f - m1w * 0.5f), (int)(boxRec.y + 85), 18, WHITE);
+    DrawText(msg1, (int)(sw * 0.5f - m1w * 0.5f), (int)(boxRec.y + 75), 18, WHITE);
 
     const char *msg2 = "Toti studentii Universitatii Transilvania din Brasov au promovat sesiunea!";
     int m2w = MeasureText(msg2, 17);
-    DrawText(msg2, (int)(sw * 0.5f - m2w * 0.5f), (int)(boxRec.y + 115), 17, (Color){ 200, 235, 255, 255 });
+    DrawText(msg2, (int)(sw * 0.5f - m2w * 0.5f), (int)(boxRec.y + 102), 17, (Color){ 200, 235, 255, 255 });
 
     const char *diffNames[] = { "STATUT: BOBOC EROU", "STATUT: INTEGRALIST DE ELITA", "STATUT: SEF DE PROMOTIE (LEGENDAR!)" };
     int dw = MeasureText(diffNames[diff], 20);
-    DrawText(diffNames[diff], (int)(sw * 0.5f - dw * 0.5f), (int)(boxRec.y + 165), 20, (Color){ 100, 255, 140, 255 });
+    DrawText(diffNames[diff], (int)(sw * 0.5f - dw * 0.5f), (int)(boxRec.y + 145), 20, (Color){ 100, 255, 140, 255 });
 
     std::string scoreStr = "SCOR FINAL: " + std::to_string(finalScore) + " CREDITE";
-    int sww = MeasureText(scoreStr.c_str(), 26);
-    DrawText(scoreStr.c_str(), (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 215), 26, (Color){ 255, 235, 120, 255 });
+    int sww = MeasureText(scoreStr.c_str(), 24);
+    DrawText(scoreStr.c_str(), (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 190), 24, (Color){ 255, 235, 120, 255 });
+
+    // Total Time
+    int tmins = (int)totalTimer / 60;
+    int tsecs = (int)totalTimer % 60;
+    char ttimeStr[48];
+    snprintf(ttimeStr, sizeof(ttimeStr), "TIMP TOTAL DE JOC: %02d:%02d", tmins, tsecs);
+    int ttw = MeasureText(ttimeStr, 20);
+    DrawText(ttimeStr, (int)(sw * 0.5f - ttw * 0.5f), (int)(boxRec.y + 225), 20, (Color){ 100, 255, 220, 255 });
 
     // Authors Credit
     const char *credVic1 = "Joc creat cu mandrie de:";
-    DrawText(credVic1, (int)(sw * 0.5f - MeasureText(credVic1, 15) * 0.5f), (int)(boxRec.y + 258), 15, (Color){ 180, 220, 255, 255 });
+    DrawText(credVic1, (int)(sw * 0.5f - MeasureText(credVic1, 14) * 0.5f), (int)(boxRec.y + 265), 14, (Color){ 180, 220, 255, 255 });
     const char *credVic2 = "Luca Trandafir si Andrei Moldovan - Facultatea de Matematica si Informatica";
-    DrawText(credVic2, (int)(sw * 0.5f - MeasureText(credVic2, 17) * 0.5f), (int)(boxRec.y + 280), 17, (Color){ 255, 220, 80, 255 });
+    DrawText(credVic2, (int)(sw * 0.5f - MeasureText(credVic2, 16) * 0.5f), (int)(boxRec.y + 288), 16, (Color){ 255, 220, 80, 255 });
 
     // Festive Confetti
     for (int i = 0; i < 25; i++) {
@@ -914,7 +938,7 @@ inline void DrawVictoryScreen(int finalScore, Difficulty diff, float timer) {
         DrawCircle((int)cx, (int)cy, 3.5f, cCols[i % 5]);
     }
 
-    Rectangle btnRec = { (float)(sw * 0.5f - 140), (float)(boxRec.y + 350), 280, 55 };
+    Rectangle btnRec = { (float)(sw * 0.5f - 140), (float)(boxRec.y + 360), 280, 55 };
     Vector2 mouse = GetMousePosition();
     bool isHover = CheckCollisionPointRec(mouse, btnRec);
     Color btnCol = isHover ? (Color){ 230, 45, 55, 255 } : (Color){ 195, 30, 40, 255 };
@@ -922,32 +946,39 @@ inline void DrawVictoryScreen(int finalScore, Difficulty diff, float timer) {
 
     const char *btnTxt = "JOACA DIN NOU";
     int btw = MeasureText(btnTxt, 22);
-    DrawText(btnTxt, (int)(sw * 0.5f - btw * 0.5f), (int)(btnRec.y + 20), 22, WHITE);
+    DrawText(btnTxt, (int)(sw * 0.5f - btw * 0.5f), (int)(btnRec.y + 17), 22, WHITE);
 }
 
 // Draw Game Over Screen
-inline void DrawGameOverScreen(int score, float timer) {
+inline void DrawGameOverScreen(int score, float timer, float levelTimer) {
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
 
     DrawRectangle(0, 0, sw, sh, (Color){ 15, 10, 20, 225 });
 
-    Rectangle boxRec = { (float)(sw * 0.5f - 270), (float)(sh * 0.5f - 160), 540, 320 };
+    Rectangle boxRec = { (float)(sw * 0.5f - 270), (float)(sh * 0.5f - 170), 540, 340 };
     DrawCozyRect(boxRec, (Color){ 35, 20, 30, 255 }, (Color){ 220, 50, 50, 255 }, 0.25f, 3.0f);
 
     const char *title = "AI PICAT SESIUNEA!";
     int tw = MeasureText(title, 28);
-    DrawText(title, (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 35), 28, (Color){ 255, 80, 80, 255 });
+    DrawText(title, (int)(sw * 0.5f - tw * 0.5f), (int)(boxRec.y + 30), 28, (Color){ 255, 80, 80, 255 });
 
     const char *sub = "Nu te da batut! Exista restante si Mos Craciun crede in tine!";
     int sww = MeasureText(sub, 16);
-    DrawText(sub, (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 85), 16, (Color){ 235, 215, 215, 255 });
+    DrawText(sub, (int)(sw * 0.5f - sww * 0.5f), (int)(boxRec.y + 75), 16, (Color){ 235, 215, 215, 255 });
 
     std::string sStr = "Credite obtinute: " + std::to_string(score) + " puncte";
-    int stw = MeasureText(sStr.c_str(), 20);
-    DrawText(sStr.c_str(), (int)(sw * 0.5f - stw * 0.5f), (int)(boxRec.y + 130), 20, (Color){ 255, 220, 120, 255 });
+    int stw = MeasureText(sStr.c_str(), 19);
+    DrawText(sStr.c_str(), (int)(sw * 0.5f - stw * 0.5f), (int)(boxRec.y + 115), 19, (Color){ 255, 220, 120, 255 });
 
-    Rectangle retryRec = { (float)(sw * 0.5f - 110), (float)(boxRec.y + 180), 220, 50 };
+    int gmins = (int)levelTimer / 60;
+    int gsecs = (int)levelTimer % 60;
+    char gtimeStr[48];
+    snprintf(gtimeStr, sizeof(gtimeStr), "Timp supravietuit: %02d:%02d", gmins, gsecs);
+    int gtw = MeasureText(gtimeStr, 17);
+    DrawText(gtimeStr, (int)(sw * 0.5f - gtw * 0.5f), (int)(boxRec.y + 145), 17, (Color){ 255, 200, 140, 255 });
+
+    Rectangle retryRec = { (float)(sw * 0.5f - 110), (float)(boxRec.y + 190), 220, 48 };
     Vector2 mouse = GetMousePosition();
     bool isHover = CheckCollisionPointRec(mouse, retryRec);
     Color rCol = isHover ? (Color){ 220, 45, 55, 255 } : (Color){ 180, 30, 40, 255 };
@@ -955,9 +986,9 @@ inline void DrawGameOverScreen(int score, float timer) {
 
     const char *rText = "REINCEARCA";
     int rtw = MeasureText(rText, 20);
-    DrawText(rText, (int)(sw * 0.5f - rtw * 0.5f), (int)(retryRec.y + 15), 20, WHITE);
+    DrawText(rText, (int)(sw * 0.5f - rtw * 0.5f), (int)(retryRec.y + 14), 20, WHITE);
 
-    Rectangle menuRec = { (float)(sw * 0.5f - 110), (float)(boxRec.y + 245), 220, 40 };
+    Rectangle menuRec = { (float)(sw * 0.5f - 110), (float)(boxRec.y + 252), 220, 40 };
     bool isMenuHover = CheckCollisionPointRec(mouse, menuRec);
     Color mCol = isMenuHover ? (Color){ 60, 75, 105, 255 } : (Color){ 40, 55, 80, 255 };
     DrawCozyRect(menuRec, mCol, (Color){ 180, 205, 235, 200 }, 0.3f, 1.5f);

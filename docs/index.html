@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>🎅 Crăciun la UniTBV: Misiunea din Brașov | Web Game</title>
+    <meta name="title" content="Crăciun la UniTBV: Misiunea din Brașov">
+    <meta name="description" content="Joc 2D platformer festiv dezvoltat în C++ cu Raylib și WebAssembly - Universitatea Transilvania din Brașov">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #0b1a30 0%, #050d18 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        h1 {
+            font-size: 1.6rem;
+            color: #e74c3c;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+            margin-bottom: 4px;
+        }
+        p.subtitle {
+            font-size: 0.95rem;
+            color: #3498db;
+        }
+        .game-container {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(41, 128, 185, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #000;
+        }
+        canvas.emscripten {
+            border: 0 none;
+            background-color: #000;
+            display: block;
+            width: 100%;
+            max-width: 1280px;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            outline: none;
+        }
+        footer {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #95a5a6;
+        }
+        footer a {
+            color: #e74c3c;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/gh/eligrey/FileSaver.js/dist/FileSaver.min.js"></script>
+    <script>
+        function saveFileFromMEMFSToDisk(e, a) {
+            var i, o = FS.readFile(e);
+            i = new Blob([o.buffer], { type: "application/octet-binary" }), saveAs(i, a);
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>🎅 Crăciun la UniTBV: Misiunea din Brașov</h1>
+        <p class="subtitle">🎓 Universitatea Transilvania din Brașov | Facultatea de Matematică și Informatică</p>
+    </header>
+
+    <div class="game-container">
+        <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    </div>
+
+    <footer>
+        <p>Autori: <strong>Luca Trandafir & Andrei Moldovan</strong> | Dezvoltat în C++ & Raylib (WebAssembly)</p>
+        <p><a href="https://github.com/LucaTrandafir/JocPlatformer" target="_blank">Vezi codul sursă pe GitHub</a></p>
+    </footer>
+
+    <p id="output" style="display:none;"></p>
+    <script>
+        var Module = {
+            print: (function() {
+                var e = document.getElementById("output");
+                return e && (e.value = ""), function(n) {
+                    arguments.length > 1 && (n = Array.prototype.slice.call(arguments).join(" "));
+                    console.log(n);
+                    e && (e.value += n + "\n", e.scrollTop = e.scrollHeight);
+                };
+            })(),
+            canvas: document.getElementById("canvas")
+        };
+    </script>
+    <script src="index.js" async></script>
+</body>
+</html>

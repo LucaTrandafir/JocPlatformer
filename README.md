@@ -1,102 +1,47 @@
-# 🎄🎓 Crăciun la UniTBV: Misiunea din Brașov
+# 🎮 Jocuri C++ & Raylib
 
-Un joc platformer 2D festiv, îmbinat cu viața studențească de la **Universitatea Transilvania din Brașov** și magia sărbătorilor de iarnă din Brașov!
-
-Dezvoltat în **C++** folosind biblioteca **Raylib**.
+Acest repository conține proiecte de jocuri 2D dezvoltate în **C++** folosind biblioteca **[Raylib](https://www.raylib.com/)**.
 
 ---
 
-## 🌟 Povestea Jocului
+## 🎅 Crăciun la UniTBV: Misiunea din Brașov
 
-Este ajunul Crăciunului în Brașov, iar Moș Crăciun a devenit student de onoare la **Universitatea Transilvania din Brașov (UniTBV)**! Misiunea lui: să recupereze cadourile pierdute și carnetele cu note de 10 pe treptele înzăpezite ale Colinei Universității, pe traseele de pe Muntele Tâmpa și în Centrul Vechi până la Rectoratul UniTBV, pentru ca toți studenții să promoveze sesiunea de iarnă cu brio și să primească darurile festive!
+### 📝 Game Description
+**Crăciun la UniTBV: Misiunea din Brașov** este un joc 2D platformer festiv și dinamic, inspirat din viața studențească de la **Universitatea Transilvania din Brașov** și magia sărbătorilor de iarnă din inima Brașovului. Jucătorul preia rolul lui Moș Crăciun – student de onoare la UniTBV – având misiunea de a recupera cadourile pierdute și carnetele cu note de 10 pe treptele înzăpezite ale Colinei Universității, pe traseele abrupte de pe Muntele Tâmpa și până la clădirea istorică a Rectoratului UniTBV din centrul orașului.
 
----
+Jocul îmbină elemente clasice de platformer de precizie (sărituri pe platforme mobile, zone cu gheață alunecoasă, trambuline festive) cu mecanici progresive de dificultate adaptate sesiunii studențești: **Boboc (Ușor)**, **Integralist (Mediu)** și **Licență Pro (Greu)**. Jocul dispune de un **cronometru live (timer)** care monitorizează timpul de parcurgere pentru fiecare nivel și timpul total de joc, stimulând viteza și rejucabilitatea (speedrunning).
 
-## 🏛️ Traseul și Cele 3 Niveluri Tematice
+| Main Menu | Gameplay |
+| :---: | :---: |
+| <img src="screenshots/menu.png" width="400"/> | <img src="screenshots/gameplay.png" width="400"/> |
 
-1. **Nivelul 1: Colina Universității Transilvania (Campusul Colina & Corpul V)**
-   - Urcă treptele și aleile acoperite de zăpadă proaspătă ale Colinei.
-   - Pășește cu grijă pe **ghețușul legendar** de la urcarea spre cămine.
-   - Colectează cadourile UniTBV și **cafeaua fierbinte de la automat** pentru energie.
-   - Învinge primii oameni de zăpadă îmbrăcați cu fulare albastre UniTBV.
-   - **Destinație**: Clădirea **Corpul V / Colina Universității**.
+### ✨ Features
+* ⏱️ **Live Timer & Speedrun**: Cronometru în timp real integrat direct în HUD, pe ecranul de final de nivel, la Game Over și pe ecranul de Victorie.
+* 🎓 **Tematică UniTBV & Brașov**: Niveluri dedicate locațiilor emblematice: *Campusul Colina & Corpul V*, *Muntele Tâmpa & Telecabina*, respectiv *Rectoratul UniTBV & Piața Sfatului*.
+* 📈 **3 Moduri de Dificultate Progresive**:
+  * 🟢 **Boboc (Easy)**: 5 vieți, viteză inamici 0.75x, necesită 50% din cadouri, multiplicator scor x1.0.
+  * 🟡 **Integralist (Medium)**: 3 vieți, viteză normală, țurțuri căzători, necesită 75% din cadouri, multiplicator x1.5.
+  * 🔴 **Licență Pro (Hard)**: 1 singură viață, inamici agili (1.35x), ghețuș extrem, necesită 100% din cadouri, multiplicator x2.5.
+* 🎁 **Colectabile & Power-up-uri Speciale**:
+  * ☕ *Cafea fierbinte de la automat*: boost temporar de viteză (Sugar & Caffeine Rush).
+  * 📘 *Carnet de student cu 10*: reface o inimă / viață.
+  * 📦 *Cadouri albastre UniTBV*: pachete tematice festive pentru deblocarea ieșirii.
+* ❄️ **Fizică Avansată de Platformer**: Platforme de gheață cu inerție redusă, platforme mobile suspendate, trambuline elastice și platforme casante.
+* 🎵 **Generare Procedurală Audio & Grafică**: Toate sprite-urile, texturile și efectele sonore (chiptune melodic de Crăciun, pași pe zăpadă, salturi, sunet de viteză) sunt sintetizate matematic și procedural în cod la pornire (zero dependențe de fișiere externe).
+* 🌐 **Build WebAssembly (Web)**: Jocul rulează nativ atât pe Windows (desktop executabil `.exe`), cât și direct în browser prin Emscripten / WebAssembly pe GitHub Pages.
 
-2. **Nivelul 2: Muntele Tâmpa & Telecabina Brașov**
-   - Peisaj de amurg cu masivul Postăvaru și celebra inscripție luminoasă **„B R A S O V”** pe creasta Tâmpei.
-   - Mergi pe telecabine mobile suspendate peste râpe și stânci înghețate.
-   - Ferește-te de țurțurii ascuțiți care cad din brazii bătrâni ai Tâmpei.
-   - Înfruntă **Spiridușii Restanțieri** rapizi care încearcă să-ți fure carnetul!
-   - **Destinație**: Bradul Uriaș Împodobit de la Belvedere / Tâmpa.
+### 🎮 Controls
+* **A / D** sau **Săgeți Stânga / Dreapta**: Deplasare personaj
+* **Space / W / Săgeată Sus**: Săritură (înălțime variabilă: apăsare scurtă = salt mic, lungă = salt mare)
+* **S / Săgeată Jos**: Coborâre de pe platformele suspendate
+* **P** sau **ESC**: Pauză joc
+* **R**: Restart nivel curent
+* **M**: Mute / Unmute audio
+* **F**: Comutare Fullscreen
 
-3. **Nivelul 3: Rectoratul UniTBV & Piața Sfatului**
-   - Noapte geroasă cu viscol puternic pe Bulevardul Eroilor și în fața Parcului Central.
-   - Siluetele istorice ale Bisericii Negre și Turnului Sfatului în fundal.
-   - Platforme-cadou casante care se sfărâmă dacă zăbovești prea mult pe ele.
-   - **Destinație**: **Sania Fermecată cu Steagul UniTBV** din fața Rectoratului, gata să decoleze spre casele tuturor studenților!
-
----
-
-## ❄️ 3 Niveluri de Dificultate Studențească
-
-- 🟢 **BOBOC (UȘOR / EASY)**:
-  - 5 Inimi (Vieți de student anul 1).
-  - Inamici lenți (`0.75x`).
-  - Necesită doar **50% din cadouri** pentru a debloca clădirile.
-  - Multiplicator scor: `x1.0` (Sesiune lejeră).
-
-- 🟡 **INTEGRALIST (MEDIU / NORMAL)**:
-  - 3 Inimi (Student cu experiență).
-  - Viteză normală (`1.0x`), apar țurțuri care se prăbușesc.
-  - Necesită **75% din cadouri**.
-  - Multiplicator scor: `x1.5` (Sesiune normală).
-
-- 🔴 **LICENȚĂ PRO (GREU / HARD)**:
-  - **1 Singură Inimă** (an terminal – o singură greșeală e fatală!).
-  - Inamici iuți și imprevizibili (`1.35x`).
-  - Ghețuș foarte alunecos.
-  - Necesită **100% din toate cadourile** pentru absolvire!
-  - Multiplicator scor: `x2.5` (Sesiune de foc!).
+### 👥 Autori & Credite
+* **Luca Trandafir** & **Andrei Moldovan** - *Facultatea de Matematică și Informatică, Universitatea Transilvania din Brașov*
 
 ---
 
-## 🎁 Obiecte Colectabile Speciale
-
-- 🟦 **Cadouri Albastre UniTBV**: pachete festive cu monograma universității și daruri roșii/verzi de Crăciun.
-- ☕ **Cafea Fierbinte de la Colină**: băutură caldă aburindă ce oferă **5 secunde de Super Viteză (Sugar & Caffeine Rush)**!
-- 📘 **Carnet de Student cu Nota 10**: carnet albastru cu margini aurii ce restabilește 1 inimă (viață).
-- 🎪 **Trambuline Festive**: cutii cu arc care te catapultează spre cadourile aeriene.
-
----
-
-## 👥 Autori & Credite
-
-Joc creat și dezvoltat cu mândrie de:
-- **Luca Trandafir** & **Andrei Moldovan**
-- 🏛️ **Facultatea de Matematică și Informatică**
-- 🎓 **Universitatea Transilvania din Brașov (UniTBV)**
-
----
-
-## 🎮 Controale
-
-| Tastă | Acțiune |
-|---|---|
-| **A** sau **Săgeată Stânga** | Deplasare Stânga |
-| **D** sau **Săgeată Dreapta** | Deplasare Dreapta |
-| **W** / **Spațiu** / **Săgeată Sus** | Săritură (apasă scurt = salt mic, lung = salt mare) |
-| **S** sau **Săgeată Jos** | Coborâre prin pasarele suspendate |
-| **P** sau **ESC** | Pauză de cursuri |
-| **R** | Reîncepe nivelul curent |
-| **M** | Sunet Pornit / Oprit |
-| **F** | Ecran Complet (Fullscreen) |
-
----
-
-## 🚀 Rulare & Recompilare
-
-Pentru a juca:
-- Dublu-click pe **`CraciunLaUniTBV.exe`** sau **`run.bat`**.
-
-Pentru a recompila (dacă aduci modificări în `src/`):
-- Dublu-click pe **`build.bat`**.
-
+### 🚀 [Try it yourself / Joacă în Browser](https://lucatrandafir.github.io/JocPlatformer/)

@@ -7,11 +7,22 @@
 #include "level_data.h"
 #include "renderer.h"
 
+#if defined(PLATFORM_WEB)
+    #include <emscripten/emscripten.h>
+#endif
+
 #include <vector>
 #include <string>
 #include <cmath>
 #include <fstream>
 #include <algorithm>
+
+class GameManager;
+
+#if defined(PLATFORM_WEB)
+static GameManager* g_gameManagerPtr = nullptr;
+static void WebUpdateLoop();
+#endif
 
 class GameManager {
 private:
@@ -32,6 +43,8 @@ private:
     bool showInstructions;
     bool showCredits;
     float globalTimer;
+    float levelTimer;
+    float totalTimer;
 
     Player player;
     LevelInfo levelInfo;
@@ -79,7 +92,8 @@ public:
     GameManager(int width, int height, const std::string &gameTitle, const std::string &bgSoundPath = "")
         : screenWidth(width), screenHeight(height), title(gameTitle), bgMusicPath(bgSoundPath),
           hasCustomMusic(false), highScore(0), state(STATE_MENU), difficulty(DIFF_MEDIUM),
-          currentLevel(1), showInstructions(false), showCredits(false), globalTimer(0.0f) {
+          currentLevel(1), showInstructions(false), showCredits(false), globalTimer(0.0f),
+          levelTimer(0.0f), totalTimer(0.0f) {
         
         InitWindow(screenWidth, screenHeight, title.c_str());
         InitAudioDevice();
@@ -133,6 +147,8 @@ public:
         CloseWindow();
     }
 
+    void SetState(GameState s) { state = s; }
+
     void HandleLogic() {
         float dt = GetFrameTime();
         if (dt > 0.05f) dt = 0.05f;
@@ -180,6 +196,8 @@ public:
                         currentLevel = 1;
                         BuildLevel(currentLevel, difficulty, levelInfo, platforms, collectibles, enemies, player);
                         player.score = 0;
+                        levelTimer = 0.0f;
+                        totalTimer = 0.0f;
                         state = STATE_PLAYING;
                     }
 
@@ -211,11 +229,15 @@ public:
             }
 
             case STATE_PLAYING: {
+                levelTimer += dt;
+                totalTimer += dt;
+
                 if (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_ESCAPE)) {
                     state = STATE_PAUSED;
                     break;
                 }
                 if (IsKeyPressed(KEY_R)) {
+                    levelTimer = 0.0f;
                     BuildLevel(currentLevel, difficulty, levelInfo, platforms, collectibles, enemies, player);
                 }
 
@@ -568,6 +590,7 @@ public:
                     (CheckCollisionPointRec(mouse, resRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))) {
                     state = STATE_PLAYING;
                 } else if (CheckCollisionPointRec(mouse, rstRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    levelTimer = 0.0f;
                     BuildLevel(currentLevel, difficulty, levelInfo, platforms, collectibles, enemies, player);
                     state = STATE_PLAYING;
                 } else if (CheckCollisionPointRec(mouse, menRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
@@ -582,6 +605,7 @@ public:
                 if ((CheckCollisionPointRec(mouse, btnRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) ||
                     IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER)) {
                     currentLevel++;
+                    levelTimer = 0.0f;
                     BuildLevel(currentLevel, difficulty, levelInfo, platforms, collectibles, enemies, player);
                     state = STATE_PLAYING;
                 }
@@ -605,6 +629,7 @@ public:
 
                 if ((CheckCollisionPointRec(mouse, retryRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) ||
                     IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_R)) {
+                    levelTimer = 0.0f;
                     BuildLevel(currentLevel, difficulty, levelInfo, platforms, collectibles, enemies, player);
                     state = STATE_PLAYING;
                 } else if (CheckCollisionPointRec(mouse, menuRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
@@ -674,16 +699,16 @@ public:
                 DrawCircle((int)s.pos.x, (int)s.pos.y, s.size, (Color){ 255, 255, 255, (unsigned char)(s.alpha * 190) });
             }
 
-            DrawHUD(player, levelInfo, difficulty, globalTimer, highScore);
+            DrawHUD(player, levelInfo, difficulty, globalTimer, highScore, levelTimer);
 
             if (state == STATE_PAUSED) {
                 DrawPauseOverlay();
             } else if (state == STATE_LEVEL_CLEAR) {
-                DrawLevelClearScreen(levelInfo.id, player.score, player.giftsCollected, player.totalGiftsInLevel, globalTimer);
+                DrawLevelClearScreen(levelInfo.id, player.score, player.giftsCollected, player.totalGiftsInLevel, globalTimer, levelTimer);
             } else if (state == STATE_VICTORY) {
-                DrawVictoryScreen(player.score, difficulty, globalTimer);
+                DrawVictoryScreen(player.score, difficulty, globalTimer, totalTimer);
             } else if (state == STATE_GAME_OVER) {
-                DrawGameOverScreen(player.score, globalTimer);
+                DrawGameOverScreen(player.score, globalTimer, levelTimer);
             }
         }
 
@@ -691,11 +716,25 @@ public:
     }
 
     void Start() {
+#if defined(PLATFORM_WEB)
+        g_gameManagerPtr = this;
+        emscripten_set_main_loop(WebUpdateLoop, 0, 1);
+#else
         while (!WindowShouldClose()) {
             HandleLogic();
             HandleRender();
         }
+#endif
     }
 };
+
+#if defined(PLATFORM_WEB)
+static void WebUpdateLoop() {
+    if (g_gameManagerPtr) {
+        g_gameManagerPtr->HandleLogic();
+        g_gameManagerPtr->HandleRender();
+    }
+}
+#endif
 
 #endif // GAMEMANAGER_H
